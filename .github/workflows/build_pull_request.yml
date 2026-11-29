@@ -19,7 +19,8 @@ jobs:
       contents: read
     env:
       RESEAM_HOMEPAGE: ${{ github.server_url }}/${{ github.repository }}
-      RESEAM_BIN: ${{ github.workspace }}/engine/reseam
+      RESEAM_BIN: ${{ github.workspace }}/build/engine/reseam
+      RESEAM_BUNDLE_KEY: ${{ github.workspace }}/build/bundle-signing.key
 
     steps:
       - name: Checkout
@@ -27,12 +28,6 @@ jobs:
         with:
           ref: ${{ inputs.pr && format('refs/pull/{0}/merge', inputs.pr) || github.ref }}
           fetch-depth: 0
-
-      - name: Set up Bun
-        uses: oven-sh/setup-bun@v2
-
-      - name: Install Node deps
-        run: bun ci
 
       - uses: actions/setup-java@v6
         with:
@@ -43,10 +38,13 @@ jobs:
 
       - name: Install the Reseam CLI
         run: |
-          mkdir -p engine
+          mkdir -p build/engine
           version=$(sed -n 's/.*id("app.reseam.workspace") version "\(.*\)".*/\1/p' settings.gradle.kts)
-          curl -fsSL -o engine/reseam https://cdn.reseam.app/engine/v$version/reseam-linux-x64
-          chmod +x engine/reseam
+          curl -fsSL -o "$RESEAM_BIN" https://cdn.reseam.app/engine/v$version/reseam-linux-x64
+          chmod +x "$RESEAM_BIN"
+
+      - name: Generate a throwaway signing key
+        run: '"$RESEAM_BIN" bundle keygen --out "$RESEAM_BUNDLE_KEY"'
 
       - name: Build bundle
         env:
