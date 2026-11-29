@@ -26,4 +26,6 @@
     <string name="gall_scope_description">Adds Reseam Settings to enable gall scope</string>
     <string name="ban_list">Ban List</string>
     <string name="ban_list_description">Adds Reseam Settings to enable ban list</string>
+    <string name="spam_test">Spam test</string>
+    <string name="spam_test_description">Adds Reseam Settings to enable spam test</string>
 </resources>
