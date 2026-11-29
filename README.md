@@ -12,8 +12,32 @@
 ## Patches
 
 <!-- patches:start -->
-### Dcinside
- - Supported versions: 5-3-25
+
+### `com.dcinside.app.android` 5.3.30
+
+| Patch | What it does |
+|---|---|
+| Ban List | Adds Reseam Settings to enable ban list |
+| Disable post pum option | Adds Reseam Settings to disable post pum option |
+| Gall Scope | Adds Reseam Settings to enable gall scope |
+| Hide admin notice | Adds Reseam Settings to hide admin notice |
+| Hide ads | Adds Reseam Settings to hide ads |
+| Hide home elements | Adds Reseam Settings to hide home elements |
+| Hide must read notice | Adds Reseam Settings to hide must read notice |
+| Hide post bottom like view | Adds Reseam Settings to hide post bottom like view |
+| Post long press | Adds Reseam Settings to enable post long press |
+| Reseam settings entry |  |
+| Show user id | Adds Reseam Settings to show user id |
+| Spam test | Adds Reseam Settings to enable spam test |
+| Spoof Signature |  |
+
+### Any app
+
+| Patch | What it does |
+|---|---|
+| Change package name | Installs the app under another package name, so it runs next to the original. Some apps don't work this way. |
+| Enable debugging | Marks the app debuggable, so adb can inspect it without root. |
+
 <!-- patches:end -->
 
 ## Setup
@@ -22,7 +46,7 @@
 - Android SDK, with `ANDROID_HOME` pointing at it.
 - The `reseam` CLI, on `PATH` or at the path in `RESEAM_BIN`. Use the version that matches the plugin version in `settings.gradle.kts`. Releases ship Linux x64 and Windows x64 binaries; on other platforms [build it from source](https://reseam.app/docs/cli/install/).
 - A signing key: `reseam bundle keygen --out ~/.reseam/bundle-signing.key`. It prints the public key users will trust. Keep the key file private and out of the repository.
-- 
+
 ## Build and test
 
 ```shell
