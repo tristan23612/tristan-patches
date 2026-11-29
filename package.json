@@ -1,6 +1,6 @@
 {
   "name": "tristan-patches",
-  "version": "1.0.0",
+  "version": "1.1.0-dev.1",
   "reseam": {
     "engine": "1.0.1"
   },
@@ -15,7 +15,6 @@
     "@semantic-release/commit-analyzer": "^13.0.1",
     "@semantic-release/exec": "latest",
     "@semantic-release/git": "^11.0.1",
-    "@semantic-release/github": "latest",
     "@semantic-release/npm": "^13.2.0",
     "@semantic-release/release-notes-generator": "^14.1.1",
     "semantic-release": "^25.0.9"

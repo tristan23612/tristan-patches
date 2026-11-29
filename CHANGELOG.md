@@ -1,3 +1,21 @@
+# [1.1.0-dev.1](https://github.com/tristan23612/tristan-patches/compare/v1.0.1-dev.1...v1.1.0-dev.1) (2026-11-29)
+
+
+### Features
+
+* **dcinside:** add spam test button ([67ce0b9](https://github.com/tristan23612/tristan-patches/commit/67ce0b9e9aa50904720c2924c79ee02a6a4f839c))
+
+## [1.0.1-dev.1](https://github.com/tristan23612/tristan-patches/compare/v1.0.0...v1.0.1-dev.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* **dcinside:** add long-press copy for gallscope results ([fad8dd9](https://github.com/tristan23612/tristan-patches/commit/fad8dd96076ed8f04247f856b72b5458da9ef1af))
+* **dcinside:** normalize ban list dialog action order ([ac39ff7](https://github.com/tristan23612/tristan-patches/commit/ac39ff79055eaf289d99a3bc1871973725f0e51d))
+* **dcinside:** normalize ban list dialog action order ([6dd2959](https://github.com/tristan23612/tristan-patches/commit/6dd2959d4373ed63105aff0e08afd601a29f435e))
+* **dcinside:** normalize gallscope dialog action order ([ef5281d](https://github.com/tristan23612/tristan-patches/commit/ef5281dc0170634487d5a6f50f3144983f4fd4ac))
+* **dcinside:** update user ID after comment binding ([530c308](https://github.com/tristan23612/tristan-patches/commit/530c30892ded01ebe258a4c317ea821615620a53))
+
 # 1.0.0 (2026-11-27)
 
 

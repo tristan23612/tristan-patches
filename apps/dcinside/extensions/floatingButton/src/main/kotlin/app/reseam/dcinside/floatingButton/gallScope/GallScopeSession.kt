@@ -133,6 +133,7 @@ internal class GallScopeSession(
             .title("갤스코프")
             .message("검색할 유저의 식별코드를 입력하세요.\n${galleryDescription()}")
             .view(ManagementDialogUi.column(context, field))
+            .dismissAction("취소")
             .action("다음") {
                 val value = field.text.trim()
                 if (value.isEmpty()) {
@@ -148,7 +149,6 @@ internal class GallScopeSession(
                 }
                 show()
             }
-            .dismissAction("취소")
     }
 
     private fun modeDialog(ui: Ui): BrandDialog.Builder = ui.dialog()
@@ -194,6 +194,7 @@ internal class GallScopeSession(
             .title("${selectedMode.label} 검색")
             .message("$targetUserId\n${galleryDescription()}")
             .view(content)
+            .dismissAction("취소")
             .action("검색 시작") {
                 val parsedEnd = endField.text.trim().toIntOrNull()
                 val parsedStart = startField?.text?.trim()?.toIntOrNull() ?: 1
@@ -207,7 +208,6 @@ internal class GallScopeSession(
                 if (results.isEmpty()) firstPage = startPage
                 startSearch()
             }
-            .dismissAction("취소")
     }
 
     private fun searchingDialog(ui: Ui): BrandDialog.Builder {
@@ -247,6 +247,10 @@ internal class GallScopeSession(
             }
         }
         list.setOnItemClickListener { _, _, position, _ -> openResult(snapshot[position]) }
+        list.setOnItemLongClickListener { _, _, position, _ ->
+            copyResult(snapshot[position])
+            true
+        }
         val content = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             addView(summary)
@@ -256,6 +260,7 @@ internal class GallScopeSession(
             .title("갤스코프 결과")
             .message(galleryDescription())
             .view(content)
+            .dismissAction("닫기")
             .action("복사") { copyResults(snapshot) }
             .apply {
                 if (!rangeExceeded) action("계속 검색") {
@@ -266,17 +271,16 @@ internal class GallScopeSession(
                     startSearch(append = true)
                 }
             }
-            .dismissAction("닫기")
     }
 
     private fun errorDialog(ui: Ui): BrandDialog.Builder = ui.dialog()
         .title("갤스코프")
         .message("$errorMessage\n${galleryDescription()}")
+        .dismissAction("닫기")
         .action("다시 시도") {
-            if (mode == null) step = Step.IDENTIFIER else step = Step.RANGE
+            step = if (mode == null) Step.IDENTIFIER else Step.RANGE
             show()
         }
-        .dismissAction("닫기")
 
     private fun startSearch(append: Boolean = false) {
         val selectedMode = mode ?: return
@@ -377,6 +381,14 @@ internal class GallScopeSession(
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
         clipboard.setPrimaryClip(ClipData.newPlainText("GallScope Results", text))
         Toast.makeText(context, "검색 결과를 복사했습니다.", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun copyResult(result: GallScopeResult) {
+        val text = buildString {
+            append(result.title).append('\n').append(result.date).append('\n').append(result.url).append("\n\n")
+        }
+        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
+        clipboard.setPrimaryClip(ClipData.newPlainText("GallScope Result", text))
     }
 
     private fun finish() {

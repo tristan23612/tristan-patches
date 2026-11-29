@@ -28,6 +28,8 @@
     <string name="page_management">갤러리 관리</string>
     <string name="page_management_summary">갤러리 관리와 관련된 기능</string>
     <string name="section_spam">순회</string>
+    <string name="show_spam_test">순회검사 버튼 표시</string>
+    <string name="show_spam_test_summary">순회검사 버튼이 게시글 상단 헤더에 추가됩니다.</string>
     <string name="section_user_id">식별코드</string>
     <string name="show_user_id">식별코드 표시</string>
     <string name="enable_user_id_direct_scope">식별코드를 눌러 갤스코프 진입</string>

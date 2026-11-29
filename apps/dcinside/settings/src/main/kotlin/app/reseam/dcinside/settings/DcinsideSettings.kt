@@ -35,4 +35,5 @@ object DcinsideSettings : SettingsGroup(DcinsideStrings) {
     val galleriesJson by folder(default = "")
     val dcinsideUserId by text(default = "")
     val dcinsidePassword by text(default = "")
+    val showSpamTest by toggle(default = false)
 }
