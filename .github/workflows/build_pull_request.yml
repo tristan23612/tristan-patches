@@ -15,12 +15,12 @@ jobs:
     name: Build
     if: github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
-    container:
-      image: ghcr.io/reseam/ci:2026.11.19
     permissions:
       contents: read
     env:
       RESEAM_HOMEPAGE: ${{ github.server_url }}/${{ github.repository }}
+      RESEAM_BIN: ${{ github.workspace }}/build/engine/reseam
+      RESEAM_BUNDLE_KEY: ${{ github.workspace }}/build/bundle-signing.key
 
     steps:
       - name: Checkout
@@ -29,27 +29,27 @@ jobs:
           ref: ${{ inputs.pr && format('refs/pull/{0}/merge', inputs.pr) || github.ref }}
           fetch-depth: 0
 
-      - name: Cache dependencies
-        uses: actions/cache@v6
+      - uses: actions/setup-java@v6
         with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-            ~/.bun/install/cache
-            ~/.npm
-          key: deps-${{ runner.os }}-${{ hashFiles('**/*.gradle.kts', 'gradle/wrapper/gradle-wrapper.properties', 'bun.lock') }}
-          restore-keys: deps-${{ runner.os }}-
+          distribution: temurin
+          java-version: 17
 
-      - name: Set up Bun
-        uses: oven-sh/setup-bun@v2
+      - uses: gradle/actions/setup-gradle@v6
 
-      - name: Install Node deps
-        run: bun ci
+      - name: Install the Reseam CLI
+        run: |
+          mkdir -p build/engine
+          version=$(sed -n 's/.*id("app.reseam.workspace") version "\(.*\)".*/\1/p' settings.gradle.kts)
+          curl -fsSL -o "$RESEAM_BIN" https://cdn.reseam.app/engine/v$version/reseam-linux-x64
+          chmod +x "$RESEAM_BIN"
+
+      - name: Generate a throwaway signing key
+        run: '"$RESEAM_BIN" bundle keygen --out "$RESEAM_BUNDLE_KEY"'
 
       - name: Build bundle
         env:
           RELEASE_TAG: ${{ format('v0.0.{0}', github.run_number) }}
-        run: just index "$RELEASE_TAG"
+        run: ./gradlew bundle -PreleaseTag=$RELEASE_TAG --no-daemon
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v7
