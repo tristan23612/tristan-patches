@@ -22,7 +22,7 @@ import java.util.concurrent.Executors
 import kotlin.math.max
 
 internal class GallScopeSession(
-    private val context: Context,
+    private var context: Context,
     prefillUserId: String?,
     prefillGalleryType: String?,
     prefillGalleryId: String?,
@@ -65,9 +65,11 @@ internal class GallScopeSession(
         show()
     }
 
-    fun resume() {
+    fun resume(newContext: Context) {
         mainHandler.post {
-            if (!closed) show()
+            if (closed) return@post
+            context = newContext
+            show()
         }
     }
 
@@ -77,7 +79,10 @@ internal class GallScopeSession(
             return
         }
         if (closed) return
-        if (context is Activity && (context.isFinishing || context.isDestroyed)) {
+        val currentContext = context
+        if (currentContext is Activity &&
+            (currentContext.isFinishing || currentContext.isDestroyed)
+        ) {
             finish()
             return
         }

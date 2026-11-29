@@ -64,7 +64,7 @@ internal object GallScopeController {
                     }
                 }.also { activeSession = it }
         }
-        if (session === activeSession && session.isStarted()) session.resume() else session.start()
+        if (session.isStarted()) session.resume(context) else session.start()
     }
 
     fun bindButton(button: View) {
