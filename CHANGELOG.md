@@ -1,3 +1,10 @@
+## [1.1.1](https://github.com/tristan23612/tristan-patches/compare/v1.1.0...v1.1.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* **dcinside:** update gall scope context on resume ([3ef8176](https://github.com/tristan23612/tristan-patches/commit/3ef817613288abf67ae272f083e0a032dc5eadc1))
+
 ## [1.1.1-dev.1](https://github.com/tristan23612/tristan-patches/compare/v1.1.0...v1.1.1-dev.1) (2026-11-29)
 
 
