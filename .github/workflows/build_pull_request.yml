@@ -19,6 +19,7 @@ jobs:
       contents: read
     env:
       RESEAM_HOMEPAGE: ${{ github.server_url }}/${{ github.repository }}
+      RESEAM_BIN: ${{ github.workspace }}/engine/reseam
 
     steps:
       - name: Checkout
