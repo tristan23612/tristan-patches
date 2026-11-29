@@ -37,6 +37,12 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Check out the release tag
+        if: steps.tag.outputs.new_release_published == 'true'
+        env:
+          TAG: ${{ steps.tag.outputs.new_release_git_tag }}
+        run: git checkout "$TAG"
+
       - uses: actions/setup-java@v6
         if: steps.tag.outputs.new_release_published == 'true'
         with:
