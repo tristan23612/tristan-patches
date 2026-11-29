@@ -1,3 +1,10 @@
+# [1.1.0-dev.1](https://github.com/tristan23612/tristan-patches/compare/v1.0.1-dev.1...v1.1.0-dev.1) (2026-11-29)
+
+
+### Features
+
+* **dcinside:** add spam test button ([67ce0b9](https://github.com/tristan23612/tristan-patches/commit/67ce0b9e9aa50904720c2924c79ee02a6a4f839c))
+
 ## [1.0.1-dev.1](https://github.com/tristan23612/tristan-patches/compare/v1.0.0...v1.0.1-dev.1) (2026-11-29)
 
 
