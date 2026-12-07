@@ -5,7 +5,7 @@ import app.reseam.patch.*
 
 const val DCINSIDE_PACKAGE = "com.dcinside.app.android"
 
-val DCINSIDE: CompatiblePackage = DCINSIDE_PACKAGE("5.3.30")
+val DCINSIDE: CompatiblePackage = DCINSIDE_PACKAGE("5.3.34")
 
 val mainActivityOnCreate = klass(DCINSIDE_PACKAGE).method("onCreate") {
     params("android.os.Bundle")
@@ -13,6 +13,5 @@ val mainActivityOnCreate = klass(DCINSIDE_PACKAGE).method("onCreate") {
 }
 
 val settingsFragment = klass("settingsFragment") {
-
     strings("serverAppVersion", "com.dcinside.app.settings.SettingsFragment.KEY_OTP_URL")
 }
