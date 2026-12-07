@@ -2,4 +2,6 @@
 <resources>
     <string name="spoof_signature">Spoof Signature</string>
     <string name="spoof_signature_description">Spoof the signature of the app so that it can bypass signature checks</string>
+    <string name="enable_pro">Enable Pro</string>
+    <string name="enable_pro_description">Enables Pro features</string>
 </resources>
