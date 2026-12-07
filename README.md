@@ -13,7 +13,7 @@
 
 <!-- patches:start -->
 
-### `com.dcinside.app.android` 5.3.30
+### `com.dcinside.app.android` 5.3.34
 
 | Patch | What it does |
 |---|---|
@@ -30,6 +30,13 @@
 | Show user id | Adds Reseam Settings to show user id |
 | Spam test | Adds Reseam Settings to enable spam test |
 | Spoof Signature |  |
+
+### `com.xodo.pdf.reader`
+
+| Patch | What it does |
+|---|---|
+| Enable Pro | Enables Pro features |
+| Spoof Signature | Spoof the signature of the app so that it can bypass signature checks |
 
 ### Any app
 
