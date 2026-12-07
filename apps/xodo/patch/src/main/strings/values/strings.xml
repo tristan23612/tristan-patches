@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="spoof_signature">Spoof Signature</string>
+    <string name="spoof_signature_description">Spoof the signature of the app so that it can bypass signature checks</string>
+</resources>
