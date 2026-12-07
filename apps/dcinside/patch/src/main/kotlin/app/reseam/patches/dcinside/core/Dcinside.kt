@@ -13,6 +13,5 @@ val mainActivityOnCreate = klass(DCINSIDE_PACKAGE).method("onCreate") {
 }
 
 val settingsFragment = klass("settingsFragment") {
-
     strings("serverAppVersion", "com.dcinside.app.settings.SettingsFragment.KEY_OTP_URL")
 }
