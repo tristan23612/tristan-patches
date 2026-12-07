@@ -1,3 +1,13 @@
+# [1.2.0-dev.1](https://github.com/tristan23612/tristan-patches/compare/v1.1.1...v1.2.0-dev.1) (2026-12-07)
+
+
+### Features
+
+* **dcinside:** update compatible version to 5.3.34 ([45bee0a](https://github.com/tristan23612/tristan-patches/commit/45bee0a65e3c5226df8956106dcaf46c77cb3fd0))
+* update reseam workspace to 1.4.1 ([e3b8bb7](https://github.com/tristan23612/tristan-patches/commit/e3b8bb77c84f88130b644d579e3f5eb031a4be1b))
+* **xodo:** add enable pro patch ([e3a94e0](https://github.com/tristan23612/tristan-patches/commit/e3a94e09dd875ab39548e30e88d5235d33983bf1))
+* **xodo:** add spoof signature patch ([ced37d0](https://github.com/tristan23612/tristan-patches/commit/ced37d036403af3a8c919bd6983122e6bbadd9d3))
+
 ## [1.1.1](https://github.com/tristan23612/tristan-patches/compare/v1.1.0...v1.1.1) (2026-11-29)
 
 
