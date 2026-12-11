@@ -13,7 +13,7 @@
 
 <!-- patches:start -->
 
-### `com.dcinside.app.android` 5.3.34
+### `com.dcinside.app.android` 5.3.40
 
 | Patch | What it does |
 |---|---|
