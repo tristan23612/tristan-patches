@@ -38,21 +38,6 @@ jobs:
           git checkout -B dev origin/dev
           git checkout "${{ github.ref_name }}"
 
-      - name: Update the patch list in the README
-        if: steps.tag.outputs.new_release_published == 'true' && github.ref_name == 'main'
-        env:
-          BRANCH: ${{ github.event.repository.default_branch }}
-          TAG: ${{ steps.tag.outputs.new_release_git_tag }}
-        run: |
-          "$RESEAM_BIN" bundle list --json build/reseam/*.reseam > build/patch-list.json
-          git checkout "$BRANCH"
-          node .github/scripts/patch-list.mjs build/patch-list.json README.md
-          git diff --quiet README.md && exit 0
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "docs: update the patch list for $TAG" README.md
-          git push origin "$BRANCH"
-
       - name: Tag
         id: tag
         uses: cycjimmy/semantic-release-action@v8
@@ -88,6 +73,21 @@ jobs:
         env:
           TAG: ${{ steps.tag.outputs.new_release_git_tag }}
         run: ./gradlew bundle -PreleaseTag=$TAG --no-daemon
+
+      - name: Update the patch list in the README
+        if: steps.tag.outputs.new_release_published == 'true' && github.ref_name == 'main'
+        env:
+          BRANCH: ${{ github.event.repository.default_branch }}
+          TAG: ${{ steps.tag.outputs.new_release_git_tag }}
+        run: |
+          "$RESEAM_BIN" bundle list --json build/reseam/*.reseam > build/patch-list.json
+          git checkout "$BRANCH"
+          node .github/scripts/patch-list.mjs build/patch-list.json README.md
+          git diff --quiet README.md && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "docs: update the patch list for $TAG" README.md
+          git push origin "$BRANCH"
 
       - name: Publish the release
         if: steps.tag.outputs.new_release_published == 'true'
