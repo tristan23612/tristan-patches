@@ -1,3 +1,10 @@
+## [1.3.2-dev.1](https://github.com/tristan23612/tristan-patches/compare/v1.3.1...v1.3.2-dev.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **ci:** defer release tagging until after bundling ([e9c49c5](https://github.com/tristan23612/tristan-patches/commit/e9c49c5bbfcac5dfeb2123fafb3dfed99bbc6a2a))
+
 ## [1.3.1](https://github.com/tristan23612/tristan-patches/compare/v1.3.0...v1.3.1) (2026-12-11)
 
 
