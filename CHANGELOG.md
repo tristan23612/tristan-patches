@@ -1,3 +1,11 @@
+# [1.3.0](https://github.com/tristan23612/tristan-patches/compare/v1.2.0...v1.3.0) (2026-12-11)
+
+
+### Features
+
+* **dcinside:** add Tristan branding and about links ([81ff8b2](https://github.com/tristan23612/tristan-patches/commit/81ff8b294c5b3589ba3a96d51faf8d673185792e))
+* **dcinside:** update compatible version to 5.3.40 ([6ca9450](https://github.com/tristan23612/tristan-patches/commit/6ca9450bdb884df5a7c6499efeccecfafb652af7))
+
 # [1.3.0-dev.1](https://github.com/tristan23612/tristan-patches/compare/v1.2.0...v1.3.0-dev.1) (2026-12-11)
 
 
