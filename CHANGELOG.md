@@ -1,3 +1,10 @@
+## [1.3.1](https://github.com/tristan23612/tristan-patches/compare/v1.3.0...v1.3.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **ci:** update patch list after release bundling ([a2b6944](https://github.com/tristan23612/tristan-patches/commit/a2b6944c984c1868dac0e5967354e5cb1e116969))
+
 ## [1.3.1-dev.1](https://github.com/tristan23612/tristan-patches/compare/v1.3.0...v1.3.1-dev.1) (2026-12-11)
 
 
