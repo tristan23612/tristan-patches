@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bundle_github_source_code">소스코드</string>
+    <string name="bundle_apk_update">업데이트</string>
+</resources>
