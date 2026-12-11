@@ -31,10 +31,12 @@ jobs:
 
       - run: bun ci
 
-      - name: Sync main branch with remote
+      - name: Sync main and dev branches with remote
         run: |
-          git fetch origin main --force
+          git fetch origin main dev --force
           git checkout -B main origin/main
+          git checkout -B dev origin/dev
+          git checkout "${{ github.ref_name }}"
 
       - name: Tag
         id: tag
