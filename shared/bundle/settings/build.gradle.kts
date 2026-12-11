@@ -1,0 +1,1 @@
+reseamStrings { objectName = "app.reseam.bundle.settings.BundleStrings" }
