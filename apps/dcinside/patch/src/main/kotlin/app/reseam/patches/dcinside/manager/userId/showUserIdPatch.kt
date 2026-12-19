@@ -80,6 +80,7 @@ val showUserId = patch(DcinsidePatchStrings.showUserId) {
             "view_reply_item_image" to "31dp",
             "view_reply_item_image_big" to "31dp",
             "view_reply_item_tcon" to "31dp",
+            "view_reply_item_double_tcon" to "31dp",
             "view_reply_item_text" to "26dp",
             "view_reply_item_voice" to "26dp",
             "view_reply_item_voice2" to "26dp",
