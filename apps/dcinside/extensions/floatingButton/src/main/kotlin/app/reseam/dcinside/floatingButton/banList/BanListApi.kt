@@ -4,6 +4,7 @@ import okhttp3.Cookie
 import okhttp3.CookieJar
 import okhttp3.FormBody
 import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -21,10 +22,17 @@ internal data class IdentifierSearchResponse(
     val rows: List<JSONObject>,
 )
 
+internal data class IngestResult(
+    val inserted: Int,
+    val snapshotStatus: String,
+    val snapshotRows: Int,
+    val snapshotMessage: String?,
+)
+
 internal object BanListApi {
-    private val workerClient = OkHttpClient.Builder()
+    private val apiClient = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
-        .readTimeout(20, TimeUnit.SECONDS)
+        .readTimeout(60, TimeUnit.SECONDS)
         .followRedirects(true)
         .followSslRedirects(true)
         .build()
@@ -33,42 +41,66 @@ internal object BanListApi {
     private const val REDIRECT_URL = "https://www.dcinside.com/"
     private const val USER_AGENT = "Mozilla/5.0"
 
+    /** 서버의 현재 최신 기록. 기록이 없으면 null. */
     fun getLatestData(galleryId: String): JSONObject? {
-        val response = workerPost(
-            Token.VIEW,
-            JSONObject().put("action", "getLatestData").put("galleryId", galleryId),
-        )
+        val response = apiRequest(apiUrl("latest", mapOf("gallery" to galleryId)))
         requireSuccess(response)
-        return response.optJSONObject("latestData")
+        return response.optJSONObject("latest")
     }
 
     fun searchIdentifier(galleryId: String, identifier: String): IdentifierSearchResponse {
-        val response = workerPost(
-            Token.VIEW,
-            JSONObject().put("action", "searchIdentifier")
-                .put("galleryId", galleryId)
-                .put("identifier", identifier),
+        val response = apiRequest(
+            apiUrl("search", mapOf("gallery" to galleryId, "identifier" to identifier)),
         )
         requireSuccess(response)
         val headerArray = response.optJSONArray("headers")
-            ?: throw IOException("Worker 응답에 headers가 없습니다.")
+            ?: throw IOException("서버 응답에 headers가 없습니다.")
         val rowArray = response.optJSONArray("rows")
-            ?: throw IOException("Worker 응답에 rows가 없습니다.")
+            ?: throw IOException("서버 응답에 rows가 없습니다.")
         return IdentifierSearchResponse(
             headers = List(headerArray.length()) { headerArray.optString(it) },
             rows = List(rowArray.length()) { rowArray.optJSONObject(it) ?: JSONObject() },
         )
     }
 
-    fun ingest(galleryId: String, records: JSONArray): JSONObject = workerPost(
-        Token.INGEST,
-        JSONObject()
-            .put("action", "ingest")
-            .put("galleryId", galleryId)
-            .put("banList", records)
-            .put("updateRefreshStatus", true),
-        refreshSnapshot = true,
-    ).also(::requireSuccess)
+    /**
+     * 수집한 기록(최신순)을 업로드한다. 한 번에 보낼 수 있는 건수를 넘기므로
+     * 오래된 묶음부터 나눠 보내고, 묶음마다 직전까지 서버에 저장된 최신 기록을 latest로 보낸다.
+     * 중간에 실패해도 다음 실행에서 서버의 최신 기록 이후만 다시 수집하므로 이어서 올릴 수 있다.
+     */
+    fun ingest(galleryId: String, records: JSONArray, latestData: JSONObject?): IngestResult {
+        val total = records.length()
+        if (total == 0) return IngestResult(0, "skipped", 0, null)
+        var latest = latestData?.takeIf { it.length() > 0 }?.let(::recordOf)
+        var inserted = 0
+        var snapshotStatus = "skipped"
+        var snapshotRows = 0
+        var snapshotMessage: String? = null
+        val chunkCount = (total + INGEST_CHUNK_SIZE - 1) / INGEST_CHUNK_SIZE
+        for (chunk in chunkCount - 1 downTo 0) {
+            val start = chunk * INGEST_CHUNK_SIZE
+            val end = minOf(start + INGEST_CHUNK_SIZE, total)
+            val slice = JSONArray()
+            for (index in start until end) slice.put(recordOf(records.getJSONObject(index)))
+            val body = JSONObject()
+                .put("galleryId", galleryId)
+                .put("latest", latest ?: JSONObject.NULL)
+                .put("records", slice)
+            // 가장 최신 묶음(chunk 0)이 마지막에 올라가므로 그때만 웹 스냅샷을 갱신한다.
+            val query = if (chunk == 0) mapOf("snapshot" to "true") else emptyMap()
+            val response = apiRequest(apiUrl("records", query), body)
+            requireSuccess(response)
+            inserted += response.optJSONObject("database")?.optInt("inserted", end - start) ?: (end - start)
+            if (chunk == 0) {
+                val snapshot = response.optJSONObject("snapshot")
+                snapshotStatus = snapshot?.optString("status").orEmpty().ifBlank { "unknown" }
+                snapshotRows = snapshot?.optInt("rows") ?: 0
+                snapshotMessage = snapshot?.optString("message")?.takeIf(String::isNotBlank)
+            }
+            latest = recordOf(records.getJSONObject(start))
+        }
+        return IngestResult(inserted, snapshotStatus, snapshotRows, snapshotMessage)
+    }
 
     @Throws(IOException::class, JSONException::class)
     fun resolveGalleryPath(galleriesJson: String, galleryId: String): String {
@@ -104,40 +136,52 @@ internal object BanListApi {
         return collected.toJsonArray()
     }
 
-    private fun workerPost(token: Token, payload: JSONObject, refreshSnapshot: Boolean = false): JSONObject {
-        val url = BanListSettings.banListWorkerUrlValue.trim()
-        if (url.isEmpty()) throw IOException("Cloudflare Worker URL이 설정되지 않았습니다.")
-        val tokenValue = when (token) {
-            Token.VIEW -> BanListSettings.banListWorkerViewTokenValue
-            Token.INGEST -> BanListSettings.banListWorkerIngestTokenValue
-        }
-        if (tokenValue.isEmpty()) throw IOException("Cloudflare Worker 토큰이 설정되지 않았습니다.")
+    private fun apiUrl(endpoint: String, query: Map<String, String> = emptyMap()): HttpUrl {
+        val base = BanListSettings.banListApiUrlValue.trim().trimEnd('/')
+        if (base.isEmpty()) throw IOException("API 주소가 설정되지 않았습니다.")
+        val builder = "$base/api/v1/archive/$endpoint".toHttpUrlOrNull()?.newBuilder()
+            ?: throw IOException("API 주소 형식이 올바르지 않습니다. 예: https://nahida.dev")
+        query.forEach { (name, value) -> builder.addQueryParameter(name, value) }
+        return builder.build()
+    }
 
+    /** body가 null이면 GET, 아니면 JSON POST. 인증은 Bearer API 키로만 한다. */
+    private fun apiRequest(url: HttpUrl, body: JSONObject? = null): JSONObject {
+        val key = BanListSettings.banListApiKeyValue.trim()
+        if (key.isEmpty()) throw IOException("API 키가 설정되지 않았습니다.")
         val request = Request.Builder()
             .url(url)
-            .header("Authorization", "Bearer $tokenValue")
+            .header("Authorization", "Bearer $key")
             .header("Accept", "application/json")
-            .apply { if (refreshSnapshot) header("X-Refresh-Snapshot", "true") }
-            .post(payload.toString().toRequestBody(JSON_MEDIA_TYPE))
+            .apply {
+                if (body == null) get() else post(body.toString().toRequestBody(JSON_MEDIA_TYPE))
+            }
             .build()
-        workerClient.newCall(request).execute().use { response ->
-            val body = response.body.string()
+        apiClient.newCall(request).execute().use { response ->
+            val text = response.body.string()
             if (!response.isSuccessful) {
-                val message = runCatching { JSONObject(body).optString("message") }.getOrNull()
-                throw IOException(message?.takeIf(String::isNotBlank) ?: "Cloudflare Worker 요청 실패 (HTTP ${response.code})")
+                val message = runCatching { JSONObject(text).optString("message") }.getOrNull()
+                throw IOException(message?.takeIf(String::isNotBlank) ?: "서버 요청 실패 (HTTP ${response.code})")
             }
             return try {
-                JSONObject(body)
+                JSONObject(text)
             } catch (error: JSONException) {
-                throw IOException("Cloudflare Worker 응답 JSON을 읽지 못했습니다.", error)
+                throw IOException("서버 응답 JSON을 읽지 못했습니다.", error)
             }
         }
     }
 
     private fun requireSuccess(response: JSONObject) {
         if (response.optString("status") != "success") {
-            throw IOException(response.optString("message").ifBlank { "Cloudflare Worker 요청이 실패했습니다." })
+            throw IOException(response.optString("message").ifBlank { "서버 요청이 실패했습니다." })
         }
+    }
+
+    /** 서버가 받는 7개 필드만 문자열로 추려 보낸다. */
+    private fun recordOf(source: JSONObject): JSONObject {
+        val record = JSONObject()
+        RECORD_KEYS.forEach { key -> record.put(key, source.optString(key)) }
+        return record
     }
 
     private fun login(userId: String, password: String): AuthenticatedSession {
@@ -163,10 +207,12 @@ internal object BanListApi {
             .get().build(), "DCInside 로그인 페이지 요청")
         val ciToken = inputValue(loginHtml, "ci_t")
             ?: throw IOException("로그인 페이지에서 ci_t 값을 찾지 못했습니다.")
+        // 로그인 페이지가 발급한 s_url은 이미 인코딩된 값이며, 서버는 그 값을 그대로 돌려받아야 통과시킨다.
+        val sUrl = inputValue(loginHtml, "s_url") ?: REDIRECT_URL
 
         val form = FormBody.Builder(Charsets.UTF_8)
             .add("ci_t", ciToken)
-            .add("s_url", REDIRECT_URL)
+            .add("s_url", sUrl)
             .add("tieup", "")
             .add("url", "")
             .add("ssl", "Y")
@@ -181,6 +227,9 @@ internal object BanListApi {
             .header("User-Agent", USER_AGENT)
             .post(form)
             .build(), "DCInside 로그인")
+        if (responseHtml.contains("잘못된 접근")) {
+            throw IOException("DCInside 로그인 요청이 거절되었습니다(잘못된 접근). 로그인 양식이 변경되었을 수 있습니다.")
+        }
         val loginFormStillVisible = inputTag(responseHtml, "user_id") != null || inputTag(responseHtml, "pw") != null
         if (!cookieJar.hasSessionCookie() && loginFormStillVisible) {
             throw IOException("DCInside 로그인이 완료되지 않았습니다. 계정 또는 추가 인증을 확인하세요.")
@@ -248,8 +297,6 @@ internal object BanListApi {
 
     private data class AuthenticatedSession(val client: OkHttpClient)
 
-    private enum class Token { VIEW, INGEST }
-
     private class MemoryCookieJar : CookieJar {
         private val cookies = mutableMapOf<String, Cookie>()
 
@@ -275,6 +322,7 @@ internal object BanListApi {
     }
 
     private const val MAX_PAGE_LENGTH = 2_000_000
+    private const val INGEST_CHUNK_SIZE = 1000
     private val RECORD_KEYS = listOf("nickname", "identifier", "content", "reason", "duration", "dateTime", "manager")
     private val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()
 }

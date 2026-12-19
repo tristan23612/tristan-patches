@@ -21,19 +21,18 @@ val banList = patch(DcinsidePatchStrings.banList) {
             DcinsideSettingsPages.BanList,
             DcinsideStrings.sectionBanListButton,
             DcinsideSettings.showBanList,
-            DcinsideSettings.banListWorkerUrl,
+            DcinsideSettings.banListApiUrl,
+            DcinsideSettings.banListApiKey,
         ),
         section(
             DcinsideSettingsPages.BanList,
             DcinsideStrings.sectionBanListSearch,
             DcinsideSettings.enableBanListIdentifierSearch,
-            DcinsideSettings.banListWorkerViewToken
         ),
         section(
             DcinsideSettingsPages.BanList,
             DcinsideStrings.sectionBanListIngest,
             DcinsideSettings.enableBanListIngest,
-            DcinsideSettings.banListWorkerIngestToken,
             DcinsideSettings.galleriesJson,
             DcinsideSettings.dcinsideUserId,
             DcinsideSettings.dcinsidePassword,
@@ -45,9 +44,8 @@ val banList = patch(DcinsidePatchStrings.banList) {
             BanList.showBanList(string(DcinsideSettings.showBanList.key), bool(DcinsideSettings.showBanList.default))
             BanList.enableBanListIdentifierSearch(string(DcinsideSettings.enableBanListIdentifierSearch.key), bool(DcinsideSettings.enableBanListIdentifierSearch.default))
             BanList.enableBanListIngest(string(DcinsideSettings.enableBanListIngest.key), bool(DcinsideSettings.enableBanListIngest.default))
-            BanList.banListWorkerUrl(string(DcinsideSettings.banListWorkerUrl.key), string(DcinsideSettings.banListWorkerUrl.default))
-            BanList.banListWorkerViewToken(string(DcinsideSettings.banListWorkerViewToken.key), string(DcinsideSettings.banListWorkerViewToken.default))
-            BanList.banListWorkerIngestToken(string(DcinsideSettings.banListWorkerIngestToken.key), string(DcinsideSettings.banListWorkerIngestToken.default))
+            BanList.banListApiUrl(string(DcinsideSettings.banListApiUrl.key), string(DcinsideSettings.banListApiUrl.default))
+            BanList.banListApiKey(string(DcinsideSettings.banListApiKey.key), string(DcinsideSettings.banListApiKey.default))
             BanList.galleriesJson(string(DcinsideSettings.galleriesJson.key), string(DcinsideSettings.galleriesJson.default))
             BanList.dcinsideUserId(string(DcinsideSettings.dcinsideUserId.key), string(DcinsideSettings.dcinsideUserId.default))
             BanList.dcinsidePassword(string(DcinsideSettings.dcinsidePassword.key), string(DcinsideSettings.dcinsidePassword.default))

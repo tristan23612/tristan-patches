@@ -32,18 +32,13 @@ fun enableBanListIngest(key: String, defaultValue: Boolean) {
 }
 
 @Export
-fun banListWorkerUrl(key: String, defaultValue: String) {
-    BanListSettings.banListWorkerUrl(key, defaultValue)
+fun banListApiUrl(key: String, defaultValue: String) {
+    BanListSettings.banListApiUrl(key, defaultValue)
 }
 
 @Export
-fun banListWorkerViewToken(key: String, defaultValue: String) {
-    BanListSettings.banListWorkerViewToken(key, defaultValue)
-}
-
-@Export
-fun banListWorkerIngestToken(key: String, defaultValue: String) {
-    BanListSettings.banListWorkerIngestToken(key, defaultValue)
+fun banListApiKey(key: String, defaultValue: String) {
+    BanListSettings.banListApiKey(key, defaultValue)
 }
 
 @Export
