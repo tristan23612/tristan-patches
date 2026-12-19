@@ -44,13 +44,12 @@
     <string name="page_ban_list">BanList</string>
     <string name="section_ban_list_button">BanList 버튼</string>
     <string name="show_ban_list">BanList 버튼 보이기</string>
-    <string name="ban_list_worker_url">BanList Worker Url</string>
+    <string name="ban_list_api_url">BanList API 주소</string>
+    <string name="ban_list_api_key">BanList API 키</string>
     <string name="section_ban_list_search">BanList 조회</string>
     <string name="enable_ban_list_identifier_search">BanList 식별코드 검색 활성화</string>
-    <string name="ban_list_worker_view_token">BanList Worker View Token</string>
-    <string name="section_ban_list_ingest">BanList Ingest</string>
-    <string name="enable_ban_list_ingest">BanList Ingest 활성화</string>
-    <string name="ban_list_worker_ingest_token">BanList Worker Ingest Token</string>
+    <string name="section_ban_list_ingest">BanList 업로드</string>
+    <string name="enable_ban_list_ingest">BanList 업로드 활성화</string>
     <string name="galleries_json">Galleries.json</string>
     <string name="dcinside_user_id">Dcinside 계정 ID</string>
     <string name="dcinside_password">Dcinside 계정 PW</string>

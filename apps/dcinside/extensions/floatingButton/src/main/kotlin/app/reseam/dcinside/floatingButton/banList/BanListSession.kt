@@ -14,6 +14,7 @@ import app.reseam.dcinside.management.ui.ManagementDialogUi
 import app.reseam.runtime.ui.BrandDialog
 import app.reseam.runtime.ui.TextField
 import app.reseam.runtime.ui.Ui
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -24,7 +25,7 @@ internal class BanListSession(context: Context) : ManagementDialogSession<BanLis
     initialStep(),
 ) {
     internal enum class Step {
-        WORKER_SETTINGS,
+        API_SETTINGS,
         DCINSIDE_SETTINGS,
         ACTION_SELECTION,
         IDENTIFIER_INPUT,
@@ -51,10 +52,10 @@ internal class BanListSession(context: Context) : ManagementDialogSession<BanLis
     private var errorMessage = "인증 또는 처리 중 오류가 발생했습니다. 다시 시도해주세요."
     private var identifierErrorMessage = "DB 데이터를 불러오지 못했습니다."
     private var ingestResultMessage = "차단 내역 업로드가 완료되었습니다."
-    private var workerSettingsReturnStep: Step? = null
+    private var apiSettingsReturnStep: Step? = null
 
     override fun createDialog(ui: Ui, step: Step): BrandDialog.Builder = when (step) {
-        Step.WORKER_SETTINGS -> workerSettingsDialog(ui)
+        Step.API_SETTINGS -> apiSettingsDialog(ui)
         Step.DCINSIDE_SETTINGS -> dcinsideSettingsDialog(ui)
         Step.ACTION_SELECTION -> actionSelectionDialog(ui)
         Step.IDENTIFIER_INPUT -> identifierInputDialog(ui)
@@ -77,7 +78,7 @@ internal class BanListSession(context: Context) : ManagementDialogSession<BanLis
             .dismissAction("취소")
             .action("업로드") { transitionTo(Step.INGEST_IN_PROGRESS) }
         Step.INGEST_IN_PROGRESS -> ui.dialog().title("차단 내역")
-            .message("Worker로 데이터를 전송하고 있습니다.\n${galleryDescription()}")
+            .message("서버로 데이터를 전송하고 있습니다.\n${galleryDescription()}")
         Step.INGEST_COMPLETE -> ui.dialog().title("차단 내역")
             .message("$ingestResultMessage\n${galleryDescription()}")
             .dismissAction("확인")
@@ -100,16 +101,12 @@ internal class BanListSession(context: Context) : ManagementDialogSession<BanLis
         }
     }
 
-    private fun workerSettingsDialog(ui: Ui): BrandDialog.Builder {
-        val url = ui.textField("Worker URL").text(BanListSettings.banListWorkerUrlValue).apply {
+    private fun apiSettingsDialog(ui: Ui): BrandDialog.Builder {
+        val url = ui.textField("API 주소").text(BanListSettings.banListApiUrlValue).apply {
             field.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
             field.isSingleLine = true
         }
-        val viewToken = ui.textField("View Token").text(BanListSettings.banListWorkerViewTokenValue).apply {
-            field.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
-            field.isSingleLine = true
-        }
-        val ingestToken = ui.textField("Ingest Token").text(BanListSettings.banListWorkerIngestTokenValue).apply {
+        val apiKey = ui.textField("API 키").text(BanListSettings.banListApiKeyValue).apply {
             field.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
             field.isSingleLine = true
         }
@@ -117,32 +114,31 @@ internal class BanListSession(context: Context) : ManagementDialogSession<BanLis
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(8), dp(20), dp(8))
             addView(url)
-            if (BanListSettings.banListIdentifierSearchEnabled) addField(this, viewToken, dp(12))
-            if (BanListSettings.banListIngestEnabled) addField(this, ingestToken, dp(12))
+            addField(this, apiKey, dp(12))
         }
         return ui.dialog()
-            .title("Worker 설정")
-            .message("연동할 Cloudflare Worker 정보를 입력하세요.")
+            .title("API 설정")
+            .message("연동할 서버 주소와 API 키를 입력하세요.\n예: https://nahida.dev\n${requiredScopesDescription()}")
             .view(content)
             .action("취소") {
-                workerSettingsReturnStep?.let(::transitionTo) ?: dismiss()
+                apiSettingsReturnStep?.let(::transitionTo) ?: dismiss()
             }
             .action("저장") {
                 val newUrl = url.text.trim()
-                val newViewToken = viewToken.text.trim()
-                val newIngestToken = ingestToken.text.trim()
-                if (newUrl.isEmpty() ||
-                    (BanListSettings.banListIdentifierSearchEnabled && newViewToken.isEmpty()) ||
-                    (BanListSettings.banListIngestEnabled && newIngestToken.isEmpty())
-                ) {
-                    Toast.makeText(context, "Worker URL과 활성 기능의 토큰을 입력해주세요.", Toast.LENGTH_SHORT).show()
-                    transitionTo(Step.WORKER_SETTINGS)
+                val newKey = apiKey.text.trim()
+                if (newUrl.isEmpty() || newKey.isEmpty()) {
+                    Toast.makeText(context, "API 주소와 API 키를 입력해주세요.", Toast.LENGTH_SHORT).show()
+                    transitionTo(Step.API_SETTINGS)
                     return@action
                 }
-                BanListSettings.banListWorkerUrlValue = newUrl
-                if (BanListSettings.banListIdentifierSearchEnabled) BanListSettings.banListWorkerViewTokenValue = newViewToken
-                if (BanListSettings.banListIngestEnabled) BanListSettings.banListWorkerIngestTokenValue = newIngestToken
-                transitionTo(workerSettingsReturnStep ?: nextAfterInitialWorkerSettings())
+                if (newUrl.trimEnd('/').toHttpUrlOrNull() == null) {
+                    Toast.makeText(context, "API 주소 형식이 올바르지 않습니다.", Toast.LENGTH_SHORT).show()
+                    transitionTo(Step.API_SETTINGS)
+                    return@action
+                }
+                BanListSettings.banListApiUrlValue = newUrl
+                BanListSettings.banListApiKeyValue = newKey
+                transitionTo(apiSettingsReturnStep ?: nextAfterInitialApiSettings())
             }
     }
 
@@ -211,9 +207,9 @@ internal class BanListSession(context: Context) : ManagementDialogSession<BanLis
                     transitionTo(Step.FETCHING_LATEST_DATA)
                 }
             }
-            .action("Worker 설정") {
-                workerSettingsReturnStep = Step.ACTION_SELECTION
-                transitionTo(Step.WORKER_SETTINGS)
+            .action("API 설정") {
+                apiSettingsReturnStep = Step.ACTION_SELECTION
+                transitionTo(Step.API_SETTINGS)
             }
             .dismissAction("취소")
     }
@@ -228,9 +224,9 @@ internal class BanListSession(context: Context) : ManagementDialogSession<BanLis
             .title("식별코드 조회")
             .message("DB에서 정확히 일치하는 식별코드를 찾습니다.\n${galleryDescription()}")
             .view(ManagementDialogUi.column(context, field))
-            .action("Worker 설정") {
-                workerSettingsReturnStep = Step.IDENTIFIER_INPUT
-                transitionTo(Step.WORKER_SETTINGS)
+            .action("API 설정") {
+                apiSettingsReturnStep = Step.IDENTIFIER_INPUT
+                transitionTo(Step.API_SETTINGS)
             }
             .dismissAction("취소")
             .action("조회") {
@@ -319,42 +315,26 @@ internal class BanListSession(context: Context) : ManagementDialogSession<BanLis
     private fun executeIngest() {
         executor.execute {
             try {
-                val response = BanListApi.ingest(galleryId, banList)
-                ingestResultMessage = formatIngestResult(response, banList.length())
+                val result = BanListApi.ingest(galleryId, banList, latestData)
+                ingestResultMessage = formatIngestResult(result)
                 transitionTo(Step.INGEST_COMPLETE)
             } catch (error: Exception) {
-                errorMessage = "Cloudflare Worker 업로드에 실패했습니다.\n(${error.message.orEmpty()})"
+                errorMessage = "업로드에 실패했습니다. 일부 묶음이 이미 저장됐을 수 있으니 다시 시도하면 이어서 업로드합니다.\n(${error.message.orEmpty()})"
                 transitionTo(Step.ERROR)
             }
         }
     }
 
-    private fun formatIngestResult(response: JSONObject, defaultInserted: Int): String {
-        val database = response.optJSONObject("database")
-        val snapshot = response.optJSONObject("snapshot")
-        val refreshStatus = response.optJSONObject("refreshStatus")
-        val inserted = database?.optInt("inserted", response.optInt("inserted", defaultInserted))
-            ?: response.optInt("inserted", defaultInserted)
-        return buildString {
-            append("D1 저장 완료: ${inserted}건")
-            when (snapshot?.optString("status")) {
-                null -> append("\nKV 갱신 상태를 응답에서 확인할 수 없습니다.")
-                "updated" -> {
-                    append("\nKV 스냅샷 갱신 완료: ${snapshot.optInt("rows")}건")
-                    if (!snapshot.optBoolean("cachePurged", true)) {
-                        append("\nCDN 캐시 비우기에 실패했습니다: ${snapshot.optString("message", "알 수 없는 오류")}")
-                        append("\nD1 저장은 완료됐으므로 업로드를 다시 시도하지 마세요.")
-                    }
-                }
-                "failed" -> append("\nKV 스냅샷 갱신 실패: ${snapshot.optString("message", "알 수 없는 오류")}\nD1 저장은 완료됐으므로 업로드를 다시 시도하지 마세요.")
-                "skipped" -> append("\nKV 스냅샷 갱신은 생략되었습니다.")
-                else -> append("\nKV 갱신 상태를 확인할 수 없습니다.")
+    private fun formatIngestResult(result: IngestResult): String = buildString {
+        append("저장 완료: ${result.inserted}건")
+        when (result.snapshotStatus) {
+            "updated" -> append("\n웹 스냅샷 갱신 완료: ${result.snapshotRows}건")
+            "failed" -> {
+                append("\n웹 스냅샷 갱신 실패: ${result.snapshotMessage ?: "알 수 없는 오류"}")
+                append("\n기록 저장은 완료됐으므로 업로드를 다시 시도하지 마세요.")
             }
-            when {
-                refreshStatus == null -> append("\n웹 갱신 상태를 응답에서 확인할 수 없습니다.")
-                refreshStatus.optBoolean("updated") -> append("\n웹 갱신 상태도 업데이트했습니다.")
-                else -> append("\n웹 갱신 상태는 업데이트하지 않았습니다: ${refreshStatus.optString("message", "알 수 없는 오류")}")
-            }
+            "skipped" -> append("\n웹 스냅샷 갱신은 생략되었습니다.")
+            else -> append("\n웹 스냅샷 갱신 상태를 확인할 수 없습니다.")
         }
     }
 
@@ -371,6 +351,11 @@ internal class BanListSession(context: Context) : ManagementDialogSession<BanLis
     }
 
     private fun galleryDescription() = "갤러리: ${galleryId.ifBlank { "정보 없음" }}${galleryType.takeIf(String::isNotBlank)?.let { " ($it)" }.orEmpty()}"
+
+    private fun requiredScopesDescription() = buildList {
+        if (BanListSettings.banListIdentifierSearchEnabled) add("archive:read")
+        if (BanListSettings.banListIngestEnabled) add("archive:write")
+    }.joinToString(", ").let { if (it.isEmpty()) "" else "필요한 키 권한: $it" }
 
     private fun addField(parent: LinearLayout, field: TextField, topMargin: Int) {
         parent.addView(field, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
@@ -390,19 +375,18 @@ internal class BanListSession(context: Context) : ManagementDialogSession<BanLis
         }
 
         private fun initialStep(): Step {
-            if (workerSettingsMissing()) return Step.WORKER_SETTINGS
+            if (apiSettingsMissing()) return Step.API_SETTINGS
             if (BanListSettings.banListIngestEnabled && dcinsideSettingsMissing()) return Step.DCINSIDE_SETTINGS
             return actionStep()
         }
 
-        private fun workerSettingsMissing() = BanListSettings.banListWorkerUrlValue.isBlank() ||
-            (BanListSettings.banListIdentifierSearchEnabled && BanListSettings.banListWorkerViewTokenValue.isBlank()) ||
-            (BanListSettings.banListIngestEnabled && BanListSettings.banListWorkerIngestTokenValue.isBlank())
+        private fun apiSettingsMissing() = BanListSettings.banListApiUrlValue.isBlank() ||
+            BanListSettings.banListApiKeyValue.isBlank()
 
         private fun dcinsideSettingsMissing() = BanListSettings.galleriesJsonValue.isBlank() ||
             BanListSettings.dcinsideUserIdValue.isBlank() || BanListSettings.dcinsidePasswordValue.isEmpty()
 
-        private fun nextAfterInitialWorkerSettings() =
+        private fun nextAfterInitialApiSettings() =
             if (BanListSettings.banListIngestEnabled && dcinsideSettingsMissing()) Step.DCINSIDE_SETTINGS
             else actionStep()
 

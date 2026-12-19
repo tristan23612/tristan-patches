@@ -9,9 +9,8 @@ internal object BanListSettings {
 
     @Volatile private var enableBanListIdentifierSearch: ToggleValue? = null
     @Volatile private var enableBanListIngest: ToggleValue? = null
-    @Volatile private var banListWorkerUrl: TextValue? = null
-    @Volatile private var banListWorkerViewToken: TextValue? = null
-    @Volatile private var banListWorkerIngestToken: TextValue? = null
+    @Volatile private var banListApiUrl: TextValue? = null
+    @Volatile private var banListApiKey: TextValue? = null
     @Volatile private var galleriesJson: TextValue? = null
     @Volatile private var dcinsideUserId: TextValue? = null
     @Volatile private var dcinsidePassword: TextValue? = null
@@ -25,17 +24,13 @@ internal object BanListSettings {
     val hasAnyEnabledAction: Boolean
         get() = banListIdentifierSearchEnabled || banListIngestEnabled
 
-    var banListWorkerUrlValue: String
-        get() = banListWorkerUrl?.value.orEmpty()
-        set(value) { banListWorkerUrl?.value = value }
+    var banListApiUrlValue: String
+        get() = banListApiUrl?.value.orEmpty()
+        set(value) { banListApiUrl?.value = value }
 
-    var banListWorkerViewTokenValue: String
-        get() = banListWorkerViewToken?.value.orEmpty()
-        set(value) { banListWorkerViewToken?.value = value }
-
-    var banListWorkerIngestTokenValue: String
-        get() = banListWorkerIngestToken?.value.orEmpty()
-        set(value) { banListWorkerIngestToken?.value = value }
+    var banListApiKeyValue: String
+        get() = banListApiKey?.value.orEmpty()
+        set(value) { banListApiKey?.value = value }
 
     var galleriesJsonValue: String
         get() = galleriesJson?.value.orEmpty()
@@ -55,14 +50,11 @@ internal object BanListSettings {
     fun enableBanListIngest(key: String, defaultValue: Boolean) {
         enableBanListIngest = ToggleValue(BUNDLE, key, defaultValue)
     }
-    fun banListWorkerUrl(key: String, defaultValue: String) {
-        banListWorkerUrl = TextValue(BUNDLE, key, defaultValue)
+    fun banListApiUrl(key: String, defaultValue: String) {
+        banListApiUrl = TextValue(BUNDLE, key, defaultValue)
     }
-    fun banListWorkerViewToken(key: String, defaultValue: String) {
-        banListWorkerViewToken = TextValue(BUNDLE, key, defaultValue)
-    }
-    fun banListWorkerIngestToken(key: String, defaultValue: String) {
-        banListWorkerIngestToken = TextValue(BUNDLE, key, defaultValue)
+    fun banListApiKey(key: String, defaultValue: String) {
+        banListApiKey = TextValue(BUNDLE, key, defaultValue)
     }
     fun galleriesJson(key: String, defaultValue: String) {
         galleriesJson = TextValue(BUNDLE, key, defaultValue)
