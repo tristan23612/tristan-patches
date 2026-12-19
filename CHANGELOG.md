@@ -1,3 +1,15 @@
+# [1.4.0](https://github.com/tristan23612/tristan-patches/compare/v1.3.2...v1.4.0) (2026-12-19)
+
+
+### Bug Fixes
+
+* **dcinside:** support user ID in double tcon replies ([dd56686](https://github.com/tristan23612/tristan-patches/commit/dd566862d12f336195a4111ffd249a871e59a003))
+
+
+### Features
+
+* **dcinside:** switch BanList to archive API ([84db6dc](https://github.com/tristan23612/tristan-patches/commit/84db6dc1e5c997b1f85eba731ce5003bd7ad33e4))
+
 # [1.4.0-dev.1](https://github.com/tristan23612/tristan-patches/compare/v1.3.2...v1.4.0-dev.1) (2026-12-19)
 
 
