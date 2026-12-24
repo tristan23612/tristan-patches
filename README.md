@@ -13,12 +13,11 @@
 
 <!-- patches:start -->
 
-### `com.dcinside.app.android` 5.3.40
+### `com.dcinside.app.android` 5.3.44
 
 | Patch | What it does |
 |---|---|
 | Ban List | Adds Reseam Settings to enable ban list |
-| Disable post pum option | Adds Reseam Settings to disable post pum option |
 | Gall Scope | Adds Reseam Settings to enable gall scope |
 | Hide admin notice | Adds Reseam Settings to hide admin notice |
 | Hide ads | Adds Reseam Settings to hide ads |
