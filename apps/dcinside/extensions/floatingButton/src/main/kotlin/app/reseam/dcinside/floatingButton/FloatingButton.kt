@@ -45,20 +45,24 @@ fun setFloatingButtonToggleVisibility(targetView: View?, visible: Boolean, idPre
 
     if (subContainer != null) {
         toggleButton.setOnClickListener {
-            val expanded = subContainer.visibility == View.VISIBLE
+            val expanded = subContainer.isSelected
             animateToggle(toggleIcon, subContainer, !expanded)
         }
     }
 
     val shouldShow = visible && anyButtonVisible
     toggleButton.visibility = if (shouldShow) View.VISIBLE else View.GONE
-    if (!shouldShow && subContainer?.visibility == View.VISIBLE) {
-        subContainer.animate().cancel()
-        subContainer.visibility = View.GONE
-        subContainer.alpha = 1f
-        subContainer.translationY = 0f
-        toggleIcon.animate().cancel()
-        toggleIcon.rotation = 0f
+    if (subContainer != null) {
+        if (shouldShow) {
+            subContainer.visibility = if (subContainer.isSelected) View.VISIBLE else View.GONE
+        } else {
+            subContainer.animate().cancel()
+            toggleIcon.animate().cancel()
+            subContainer.alpha = 1f
+            subContainer.translationY = 0f
+            toggleIcon.rotation = if (subContainer.isSelected) 45f else 0f
+            if (subContainer.isSelected) subContainer.visibility = View.INVISIBLE
+        }
     }
 }
 
@@ -72,6 +76,7 @@ private fun findImageViewChild(parent: View): View? {
 }
 
 private fun animateToggle(toggleIcon: View, subContainer: View, expand: Boolean) {
+    subContainer.isSelected = expand
     if (expand) {
         subContainer.visibility = View.VISIBLE
         subContainer.alpha = 0f
