@@ -1,3 +1,15 @@
+# [1.5.0-dev.1](https://github.com/tristan23612/tristan-patches/compare/v1.4.0...v1.5.0-dev.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **dcinside:** preserve floating button expanded state ([8cbd519](https://github.com/tristan23612/tristan-patches/commit/8cbd519cbd1c02064ee6bdb74af9ab83c56075d7))
+
+
+### Features
+
+* **dcinside:** update supported version to 5.3.44 ([4a935a2](https://github.com/tristan23612/tristan-patches/commit/4a935a26edb93692a515dd3a998a1738a1ae7e03))
+
 # [1.4.0](https://github.com/tristan23612/tristan-patches/compare/v1.3.2...v1.4.0) (2026-12-19)
 
 
